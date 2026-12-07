@@ -54,7 +54,11 @@ public class MatchingService {
     }
 
     @Transactional
-    public List<MatchResponse> getTopMatchesForCurrentUser(int limit) {
+    public List<MatchResponse> getRecommendedMatchesForCurrentUser(boolean recalculate) {
+        return getMatchesForCurrentUser(recalculate).stream()
+                .filter(m -> m.getTotalScore() >= 35.0)
+                .toList();
+    }    public List<MatchResponse> getTopMatchesForCurrentUser(int limit) {
         User user = currentUserService.getCurrentUser();
         UserProfile profile = userProfileService.getOrCreateProfileEntity(user);
         List<Founder> allFounders = founderRepository.findAll();
@@ -387,3 +391,4 @@ public class MatchingService {
         public String matchReason;
     }
 }
+

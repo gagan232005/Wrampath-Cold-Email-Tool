@@ -135,6 +135,10 @@ public class FounderService {
         r.setStartupLocation(f.getStartup().getLocation());
         r.setStartupWebsite(f.getStartup().getWebsite());
         r.setStartupDescription(f.getStartup().getDescription());
+        r.setCompanyContactEmail(f.getStartup().getCompanyContactEmail());
+        r.setCompanyContactType(f.getStartup().getCompanyContactType());
+        r.setCompanyContactSource(f.getStartup().getCompanyContactSource());
+        r.setCompanyContactVerifiedDate(f.getStartup().getCompanyContactVerifiedDate());
         r.setFounderName(f.getFounderName());
         r.setDesignation(f.getDesignation());
         r.setBackground(f.getBackground());

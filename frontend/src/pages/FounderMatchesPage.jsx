@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { RefreshCw, Sparkles, UserCheck, MapPin, Building2, ArrowRight } from 'lucide-react';
 import { matchApi } from '../services/api';
@@ -22,7 +22,7 @@ export default function FounderMatchesPage() {
     if (recalc) setRecomputing(true);
     else setLoading(true);
     try {
-      const res = await matchApi.list(recalc);
+      const res = await matchApi.recommended(recalc);
       setMatches(res.data || []);
       if (recalc) showToast('Founder match scores recalculated!', 'success');
     } catch {
@@ -74,11 +74,11 @@ export default function FounderMatchesPage() {
 
                   <div className="flex flex-wrap items-center gap-3 text-xs text-slate-600">
                     <span className="font-semibold text-navy-800">{m.designation}</span>
-                    <span>•</span>
+                    <span>â€¢</span>
                     <span className="inline-flex items-center gap-1 font-semibold text-brand-600">
                       <Building2 className="h-3.5 w-3.5" /> {m.startupName} ({m.startupIndustry})
                     </span>
-                    <span>•</span>
+                    <span>â€¢</span>
                     <span className="inline-flex items-center gap-1">
                       <MapPin className="h-3.5 w-3.5" /> {m.startupLocation}
                     </span>
@@ -136,3 +136,4 @@ export default function FounderMatchesPage() {
     </div>
   );
 }
+

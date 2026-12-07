@@ -27,6 +27,15 @@ public class MatchingController {
         return ResponseEntity.ok(matchingService.getMatchesForCurrentUser(recalculate));
     }
 
+    @GetMapping("/recommended")
+    @Operation(summary = "Get recommended founder matches for the authenticated user")
+    public ResponseEntity<List<MatchResponse>> getRecommendedMatches(
+        @RequestParam(defaultValue = "false") boolean recalculate) {
+    return ResponseEntity.ok(
+            matchingService.getRecommendedMatchesForCurrentUser(recalculate)
+    );
+}
+
     @GetMapping("/top")
     @Operation(summary = "Get top N ranked founder matches")
     public ResponseEntity<List<MatchResponse>> getTopMatches(

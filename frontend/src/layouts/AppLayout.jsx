@@ -107,7 +107,7 @@ export default function AppLayout() {
     <div className="min-h-screen flex bg-surface">
       {/* Desktop Sidebar */}
       <aside className="hidden lg:block w-64 shrink-0 sticky top-0 h-screen">
-        <SidebarContent />
+        {SidebarContent()}
       </aside>
 
       {/* Mobile Drawer */}
@@ -115,7 +115,7 @@ export default function AppLayout() {
         <div className="fixed inset-0 z-50 lg:hidden flex">
           <div className="fixed inset-0 bg-navy-900/40 backdrop-blur-xs" onClick={() => setMobileOpen(false)} />
           <div className="relative w-72 max-w-full h-full z-10">
-            <SidebarContent />
+            {SidebarContent()}
           </div>
         </div>
       )}

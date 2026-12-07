@@ -46,6 +46,18 @@ public class Startup {
     @Column(name = "linkedin_url", length = 300)
     private String linkedinUrl;
 
+    @Column(name = "company_contact_email", length = 190)
+    private String companyContactEmail;
+
+    @Column(name = "company_contact_type", length = 60)
+    private String companyContactType;
+
+    @Column(name = "company_contact_source", length = 350)
+    private String companyContactSource;
+
+    @Column(name = "company_contact_verified_date")
+    private LocalDate companyContactVerifiedDate;
+
     @Column(name = "source_url", nullable = false, length = 350)
     private String sourceUrl;
 
@@ -111,6 +123,18 @@ public class Startup {
 
     public String getLinkedinUrl() { return linkedinUrl; }
     public void setLinkedinUrl(String linkedinUrl) { this.linkedinUrl = linkedinUrl; }
+
+    public String getCompanyContactEmail() { return companyContactEmail; }
+    public void setCompanyContactEmail(String companyContactEmail) { this.companyContactEmail = companyContactEmail; }
+
+    public String getCompanyContactType() { return companyContactType; }
+    public void setCompanyContactType(String companyContactType) { this.companyContactType = companyContactType; }
+
+    public String getCompanyContactSource() { return companyContactSource; }
+    public void setCompanyContactSource(String companyContactSource) { this.companyContactSource = companyContactSource; }
+
+    public LocalDate getCompanyContactVerifiedDate() { return companyContactVerifiedDate; }
+    public void setCompanyContactVerifiedDate(LocalDate companyContactVerifiedDate) { this.companyContactVerifiedDate = companyContactVerifiedDate; }
 
     public String getSourceUrl() { return sourceUrl; }
     public void setSourceUrl(String sourceUrl) { this.sourceUrl = sourceUrl; }

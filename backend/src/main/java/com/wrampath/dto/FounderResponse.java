@@ -11,6 +11,10 @@ public class FounderResponse {
     private String startupLocation;
     private String startupWebsite;
     private String startupDescription;
+    private String companyContactEmail;
+    private String companyContactType;
+    private String companyContactSource;
+    private LocalDate companyContactVerifiedDate;
     private String founderName;
     private String designation;
     private String background;
@@ -44,6 +48,14 @@ public class FounderResponse {
     public void setStartupWebsite(String startupWebsite) { this.startupWebsite = startupWebsite; }
     public String getStartupDescription() { return startupDescription; }
     public void setStartupDescription(String startupDescription) { this.startupDescription = startupDescription; }
+    public String getCompanyContactEmail() { return companyContactEmail; }
+    public void setCompanyContactEmail(String companyContactEmail) { this.companyContactEmail = companyContactEmail; }
+    public String getCompanyContactType() { return companyContactType; }
+    public void setCompanyContactType(String companyContactType) { this.companyContactType = companyContactType; }
+    public String getCompanyContactSource() { return companyContactSource; }
+    public void setCompanyContactSource(String companyContactSource) { this.companyContactSource = companyContactSource; }
+    public LocalDate getCompanyContactVerifiedDate() { return companyContactVerifiedDate; }
+    public void setCompanyContactVerifiedDate(LocalDate companyContactVerifiedDate) { this.companyContactVerifiedDate = companyContactVerifiedDate; }
     public String getFounderName() { return founderName; }
     public void setFounderName(String founderName) { this.founderName = founderName; }
     public String getDesignation() { return designation; }

@@ -80,7 +80,7 @@ class EndToEndApiIntegrationTest {
         mockMvc.perform(get("/api/startups?size=40")
                         .header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.totalElements", greaterThanOrEqualTo(32)));
+               .andExpect(jsonPath("$.page.totalElements", greaterThanOrEqualTo(32)));
 
         // 4. Ranked Founder Matches
         MvcResult matchRes = mockMvc.perform(get("/api/matches?recalculate=true")

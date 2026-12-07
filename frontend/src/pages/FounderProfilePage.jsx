@@ -144,20 +144,32 @@ export default function FounderProfilePage() {
             </div>
 
             <div className="rounded-xl bg-slate-50 border border-slate-200 p-3.5 space-y-2 text-xs">
+              <div className="font-semibold text-slate-700">Founder email</div>
               <div className="flex items-center gap-2 text-navy-900 font-medium">
                 <Mail className="h-4 w-4 text-slate-400" />
-                <span>{founder.publicEmail || 'Not publicly available'}</span>
+                <span>{founder.publicEmail || 'No publicly verified founder email found'}</span>
               </div>
-              <div className="text-slate-500">Source: {founder.emailSource || 'Not publicly listed'}</div>
-              {founder.verificationDate && (
-                <div className="text-slate-500">Checked: {founder.verificationDate}</div>
-              )}
+              <div className="text-slate-500">Founder email source: {founder.emailSource || 'Not publicly listed'}</div>
+              {founder.verificationDate && <div className="text-slate-500">Founder email checked: {founder.verificationDate}</div>}
+              <div className="border-t border-slate-200 pt-2 mt-2">
+                <div className="font-semibold text-slate-700">Company contact</div>
+                {founder.companyContactEmail ? (
+                  <>
+                    <div className="mt-1 font-medium text-navy-900">{founder.companyContactEmail}</div>
+                    <div className="text-slate-500">Contact type: {founder.companyContactType || 'General company contact'}</div>
+                    <div className="text-slate-500">Official source: {founder.companyContactSource || 'Source not recorded'}</div>
+                    {founder.companyContactVerifiedDate && <div className="text-slate-500">Checked: {founder.companyContactVerifiedDate}</div>}
+                  </>
+                ) : (
+                  <div className="mt-1 text-slate-500">No official company email has been verified for this startup yet. Visit the company website for its current contact options.</div>
+                )}
+              </div>
             </div>
 
             <div className="rounded-xl bg-amber-50 border border-amber-200 p-3 text-[11px] text-amber-800 flex items-start gap-2">
               <ShieldAlert className="h-4 w-4 text-amber-600 shrink-0 mt-0.5" />
               <span>
-                WRAMPATH never invents founder email addresses and restricts test-sending strictly to your own inbox.
+                WRAMPATH never guesses founder or company email addresses. Company contacts are labelled separately and require an official source. Test-sending is restricted to your own inbox.
               </span>
             </div>
           </div>

@@ -284,6 +284,10 @@ public class StartupService {
         r.setFundingStage(s.getFundingStage());
         r.setCareersPage(s.getCareersPage());
         r.setLinkedinUrl(s.getLinkedinUrl());
+        r.setCompanyContactEmail(s.getCompanyContactEmail());
+        r.setCompanyContactType(s.getCompanyContactType());
+        r.setCompanyContactSource(s.getCompanyContactSource());
+        r.setCompanyContactVerifiedDate(s.getCompanyContactVerifiedDate());
         r.setSourceUrl(s.getSourceUrl());
         r.setLastVerifiedDate(s.getLastVerifiedDate());
         r.setTechnologies(s.getTechnologies().stream().map(StartupTechnology::getTechnologyName).toList());

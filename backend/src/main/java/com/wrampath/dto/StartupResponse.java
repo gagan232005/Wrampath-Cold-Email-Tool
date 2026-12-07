@@ -15,6 +15,10 @@ public class StartupResponse {
     private String fundingStage;
     private String careersPage;
     private String linkedinUrl;
+    private String companyContactEmail;
+    private String companyContactType;
+    private String companyContactSource;
+    private LocalDate companyContactVerifiedDate;
     private String sourceUrl;
     private LocalDate lastVerifiedDate;
     private List<String> technologies;
@@ -63,6 +67,14 @@ public class StartupResponse {
     public void setCareersPage(String careersPage) { this.careersPage = careersPage; }
     public String getLinkedinUrl() { return linkedinUrl; }
     public void setLinkedinUrl(String linkedinUrl) { this.linkedinUrl = linkedinUrl; }
+    public String getCompanyContactEmail() { return companyContactEmail; }
+    public void setCompanyContactEmail(String companyContactEmail) { this.companyContactEmail = companyContactEmail; }
+    public String getCompanyContactType() { return companyContactType; }
+    public void setCompanyContactType(String companyContactType) { this.companyContactType = companyContactType; }
+    public String getCompanyContactSource() { return companyContactSource; }
+    public void setCompanyContactSource(String companyContactSource) { this.companyContactSource = companyContactSource; }
+    public LocalDate getCompanyContactVerifiedDate() { return companyContactVerifiedDate; }
+    public void setCompanyContactVerifiedDate(LocalDate companyContactVerifiedDate) { this.companyContactVerifiedDate = companyContactVerifiedDate; }
     public String getSourceUrl() { return sourceUrl; }
     public void setSourceUrl(String sourceUrl) { this.sourceUrl = sourceUrl; }
     public LocalDate getLastVerifiedDate() { return lastVerifiedDate; }

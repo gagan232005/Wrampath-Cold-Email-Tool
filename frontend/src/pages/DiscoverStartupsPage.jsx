@@ -273,6 +273,20 @@ export default function DiscoverStartupsPage() {
 
             <p className="text-sm text-slate-700 leading-relaxed">{selectedStartup.description}</p>
 
+            <section className="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-1.5">
+              <h4 className="text-xs font-semibold uppercase tracking-wide text-slate-600">Official company contact</h4>
+              {selectedStartup.companyContactEmail ? (
+                <>
+                  <a className="text-sm font-semibold text-brand-700 hover:underline" href={`mailto:${selectedStartup.companyContactEmail}`}>{selectedStartup.companyContactEmail}</a>
+                  <p className="text-xs text-slate-600">Contact function: {selectedStartup.companyContactType || 'Company contact'}</p>
+                  {selectedStartup.companyContactVerifiedDate && <p className="text-xs text-slate-500">Checked: {selectedStartup.companyContactVerifiedDate}</p>}
+                  {selectedStartup.companyContactSource && <a className="text-xs text-brand-600 hover:underline" href={selectedStartup.companyContactSource} target="_blank" rel="noreferrer">Official source ↗</a>}
+                </>
+              ) : (
+                <p className="text-xs text-slate-600">No official company email verified yet. Use the company's website for its current contact options. This is not a founder email.</p>
+              )}
+            </section>
+
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs bg-slate-50 rounded-xl p-4">
               <div><span className="text-slate-500 block">Founded</span><span className="font-semibold text-navy-900">{selectedStartup.foundedYear || 'N/A'}</span></div>
               <div><span className="text-slate-500 block">Team Size</span><span className="font-semibold text-navy-900">{selectedStartup.employeeSize || 'N/A'}</span></div>

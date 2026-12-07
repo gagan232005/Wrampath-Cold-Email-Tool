@@ -1,21 +1,31 @@
+
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import { authApi } from '../services/api';
+import { authApi, clearGetCache } from '../services/api';
 
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(() => {
     const saved = localStorage.getItem('wrampath_user');
-    return saved ? JSON.parse(saved) : null;
+
+    try {
+      return saved ? JSON.parse(saved) : null;
+    } catch {
+      localStorage.removeItem('wrampath_user');
+      return null;
+    }
   });
+
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const token = localStorage.getItem('wrampath_token');
+
     if (!token) {
       setLoading(false);
       return;
     }
+
     authApi
       .me()
       .then((res) => {
@@ -23,6 +33,7 @@ export function AuthProvider({ children }) {
         localStorage.setItem('wrampath_user', JSON.stringify(res.data));
       })
       .catch(() => {
+        clearGetCache();
         localStorage.removeItem('wrampath_token');
         localStorage.removeItem('wrampath_user');
         setUser(null);
@@ -31,18 +42,23 @@ export function AuthProvider({ children }) {
   }, []);
 
   const loginSuccess = (authData) => {
+    clearGetCache();
+
     localStorage.setItem('wrampath_token', authData.token);
+
     const userObj = {
       userId: authData.userId,
       fullName: authData.fullName,
       email: authData.email,
       role: authData.role,
     };
+
     localStorage.setItem('wrampath_user', JSON.stringify(userObj));
     setUser(userObj);
   };
 
   const logout = () => {
+    clearGetCache();
     localStorage.removeItem('wrampath_token');
     localStorage.removeItem('wrampath_user');
     setUser(null);

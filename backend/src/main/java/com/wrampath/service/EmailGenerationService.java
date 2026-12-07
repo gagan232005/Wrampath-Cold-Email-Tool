@@ -21,6 +21,7 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URI;
+import java.net.URL;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
@@ -40,6 +41,9 @@ public class EmailGenerationService {
     private final String geminiApiKey;
     private final String geminiModel;
     private final int aiTimeoutSeconds;
+    private final String ollamaBaseUrl;
+    private final String ollamaModel;
+    private final int ollamaTimeoutSeconds;
 
     public EmailGenerationService(EmailDraftRepository emailDraftRepository,
                                   FounderRepository founderRepository,
@@ -49,7 +53,10 @@ public class EmailGenerationService {
                                   ObjectMapper objectMapper,
                                   @Value("${wrampath.gemini.api-key:}") String geminiApiKey,
                                   @Value("${wrampath.gemini.model:gemini-2.5-flash}") String geminiModel,
-                                  @Value("${wrampath.gemini.timeout-seconds:25}") int aiTimeoutSeconds) {
+                                  @Value("${wrampath.gemini.timeout-seconds:25}") int aiTimeoutSeconds,
+                                  @Value("${wrampath.ollama.base-url:http://localhost:11434}") String ollamaBaseUrl,
+                                  @Value("${wrampath.ollama.model:llama3.1:latest}") String ollamaModel,
+                                  @Value("${wrampath.ollama.timeout-seconds:90}") int ollamaTimeoutSeconds) {
         this.emailDraftRepository = emailDraftRepository;
         this.founderRepository = founderRepository;
         this.userProfileService = userProfileService;
@@ -59,6 +66,9 @@ public class EmailGenerationService {
         this.geminiApiKey = geminiApiKey;
         this.geminiModel = geminiModel;
         this.aiTimeoutSeconds = aiTimeoutSeconds;
+        this.ollamaBaseUrl = ollamaBaseUrl;
+        this.ollamaModel = ollamaModel;
+        this.ollamaTimeoutSeconds = ollamaTimeoutSeconds;
     }
 
     @Transactional
@@ -148,8 +158,19 @@ public class EmailGenerationService {
     }
 
     public boolean isOllamaAvailable() {
-        // Kept under the existing dashboard DTO name for frontend compatibility.
-        return geminiApiKey != null && !geminiApiKey.isBlank();
+        HttpURLConnection conn = null;
+        try {
+            URL endpoint = URI.create(ollamaBaseUrl.replaceAll("/+$", "") + "/api/tags").toURL();
+            conn = (HttpURLConnection) endpoint.openConnection();
+            conn.setRequestMethod("GET");
+            conn.setConnectTimeout(2000);
+            conn.setReadTimeout(2000);
+            return conn.getResponseCode() == 200;
+        } catch (Exception ex) {
+            return false;
+        } finally {
+            if (conn != null) conn.disconnect();
+        }
     }
 
     private GeneratedContent generateContent(UserProfile profile,
@@ -158,6 +179,12 @@ public class EmailGenerationService {
                                              MatchingService.MatchBreakdown match,
                                              EmailTone tone,
                                              String customFocus) {
+        GeneratedContent ollamaResult = generateWithOllama(
+                profile, founder, startup, match, tone, customFocus
+        );
+        if (ollamaResult != null) {
+            return ollamaResult;
+        }
         HttpURLConnection conn = null;
         try {
             if (geminiApiKey == null || geminiApiKey.isBlank()) {
@@ -220,6 +247,63 @@ public class EmailGenerationService {
         return generateFallback(profile, founder, startup, match, tone, customFocus);
     }
 
+    private GeneratedContent generateWithOllama(UserProfile profile,
+                                                Founder founder,
+                                                Startup startup,
+                                                MatchingService.MatchBreakdown match,
+                                                EmailTone tone,
+                                                String customFocus) {
+        HttpURLConnection conn = null;
+        try {
+            String prompt = buildPrompt(profile, founder, startup, match, tone, customFocus)
+                    + "\nReturn only a valid JSON object with string fields subject and body. Do not use Markdown fences.";
+            Map<String, Object> payload = Map.of(
+                    "model", ollamaModel,
+                    "prompt", prompt,
+                    "stream", false,
+                    "format", "json",
+                    "options", Map.of("temperature", 0.4)
+            );
+            URL endpoint = URI.create(
+                    ollamaBaseUrl.replaceAll("/+$", "") + "/api/generate"
+            ).toURL();
+            conn = (HttpURLConnection) endpoint.openConnection();
+            conn.setRequestMethod("POST");
+            conn.setConnectTimeout(5000);
+            conn.setReadTimeout(ollamaTimeoutSeconds * 1000);
+            conn.setRequestProperty("Content-Type", "application/json");
+            conn.setDoOutput(true);
+            byte[] jsonBytes = objectMapper.writeValueAsBytes(payload);
+            try (OutputStream os = conn.getOutputStream()) {
+                os.write(jsonBytes);
+            }
+            int code = conn.getResponseCode();
+            if (code < 200 || code >= 300) {
+                log.warn("Ollama returned HTTP {}. Trying Gemini or Java fallback.", code);
+                return null;
+            }
+            JsonNode root;
+            try (InputStream is = conn.getInputStream()) {
+                root = objectMapper.readTree(is);
+            }
+            String raw = root.path("response").asText("").trim();
+            raw = raw.replaceAll("(?s)^\\s*```(?:json)?\\s*", "")
+                     .replaceAll("\\s*```\\s*$", "").trim();
+            JsonNode parsed = objectMapper.readTree(raw);
+            String subject = parsed.path("subject").asText("").trim();
+            String body = parsed.path("body").asText("").trim();
+            if (!subject.isEmpty() && !body.isEmpty()) {
+                log.info("Email generated successfully using Ollama model {}", ollamaModel);
+                return new GeneratedContent(subject, body, ollamaModel, GenerationMode.OLLAMA);
+            }
+            log.warn("Ollama returned incomplete email content. Trying fallback.");
+        } catch (Exception ex) {
+            log.warn("Ollama generation failed ({}). Trying Gemini or Java fallback.", ex.getMessage());
+        } finally {
+            if (conn != null) conn.disconnect();
+        }
+        return null;
+    }
     private String buildPrompt(UserProfile profile,
                                Founder founder,
                                Startup startup,
@@ -309,7 +393,7 @@ public class EmailGenerationService {
 
         switch (tone) {
             case FRIENDLY -> {
-                subject = "Inspired by " + startup.getName() + "'s " + startup.getIndustry() + " journey — " + role + " inquiry";
+                subject = "Inspired by " + startup.getName() + "'s " + startup.getIndustry() + " journey â€” " + role + " inquiry";
                 body = String.format(
                         "Hi %s,\n\n" +
                         "Hope your week is going well! I am %s, %s, and I have been closely following how %s is building in the %s space from %s.\n\n" +

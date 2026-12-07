@@ -1,7 +1,7 @@
 
 # WRAMPATH — *Your path to the right people.*
 
-WRAMPATH is an AI-powered cold-emailing and Indian startup discovery platform built with **React + Vite + Tailwind CSS**, **Java Spring Boot**, **MySQL**, **Apache PDFBox**, **JavaMailSender**, and **Ollama** (with deterministic Java fallback).
+WRAMPATH is an AI-powered cold-emailing and Indian startup discovery platform built with **React + Vite + Tailwind CSS**, **Java Spring Boot**, **MySQL**, **Apache PDFBox**, **Google Gemini API (optional)**, and **Resend (safe test delivery)** with deterministic Java fallback.
 
 
 <img width="1915" height="962" alt="image" src="https://github.com/user-attachments/assets/1fc56b52-5fdf-4d25-9964-0b4995f8b089" />
@@ -17,8 +17,8 @@ WRAMPATH is an AI-powered cold-emailing and Indian startup discovery platform bu
 - **Tell Us About Yourself & PDF Resume Parsing:** Upload a PDF CV (parsed via Apache PDFBox), inspect extracted suggestions with explicit uncertainty warnings, edit freely, and save approved profile data with live profile completion percentage.
 - **Curated Indian Startup Database (32 Startups, 34 Founders):** Real Indian startups across Bengaluru, Mumbai, Delhi NCR, Chennai, Pune, and Hyderabad with official websites, tech stacks, verified source URLs, and transparent email verification statuses (`VERIFIED`, `UNVERIFIED`, `UNAVAILABLE`). Includes CSV bulk import and Startup/Founder management pages.
 - **Explainable Founder Matching Engine:** Weighted Java scoring algorithm (`Skills 30% + Industry 20% + Projects 20% + Role 15% + Education/Experience 10% + Location 5%`) with per-factor breakdowns and data-backed match explanations.
-- **AI Personalized Email Generator:** Generates 80–150 word emails in *Professional*, *Friendly*, and *Short & Direct* tones via local Ollama (`llama3.2:latest`) with automatic deterministic Java fallback if Ollama is unavailable.
-- **Email Editor, Preview & Safe Test-Send:** Edit subject/body, preview formatted email, approve drafts, and test-send via Gmail SMTP (`JavaMailSender`) **only** to your own authenticated email.
+- **AI Personalized Email Generator:** Generates 80–150 word emails in *Professional*, *Friendly*, and *Short & Direct* tones via the configured Gemini model (`gemini-2.5-flash` by default), with automatic deterministic Java fallback when the API key is absent, the request times out, or the provider fails.
+- **Email Editor, Preview & Safe Test-Send:** Edit subject/body, preview formatted email, approve drafts, and test-send via Resend **only** to your own authenticated, verified email; external founder/company delivery is blocked by the backend.
 - **Outreach Tracker & Recharts Analytics Dashboard:** Track statuses (`DRAFT`, `APPROVED`, `SENT`, `FAILED`, `REPLIED`, `FOLLOW_UP_REQUIRED`), notes, follow-up dates, and real-time analytics charts.
 - **Swagger / OpenAPI Documentation:** Interactive API docs at `/swagger-ui.html`.
 
@@ -49,7 +49,6 @@ WRAMPATH/
 - **Apache Maven 3.9+**
 - **Node.js 20+** and **npm**
 - **MySQL 8.0** running locally on port `3306`
-- *(Optional)* **Ollama** running locally on `http://localhost:11434` (`ollama pull llama3.2:latest`)
 
 ### 2. Database Setup (MySQL)
 1. Copy `.env.example` to `.env` and fill in your local MySQL password and JWT secret.
@@ -67,12 +66,16 @@ $env:DB_URL = "jdbc:mysql://localhost:3306/wrampath?createDatabaseIfNotExist=tru
 $env:DB_USERNAME = "root"
 $env:DB_PASSWORD = "YOUR_MYSQL_PASSWORD"
 $env:JWT_SECRET = "replace-with-a-32-plus-char-secret-key-for-wrampath"
-$env:OLLAMA_BASE_URL = "http://localhost:11434"
-$env:OLLAMA_MODEL = "llama3.2:latest"
+# Optional hosted AI generation; without this key, deterministic Java templates are used
+$env:GEMINI_API_KEY = "YOUR_GEMINI_API_KEY"
+$env:GEMINI_MODEL = "gemini-2.5-flash"
 
-# Optional: Gmail App Password for Safe Test-Send (Test mode stays enforced)
-$env:MAIL_USERNAME = ""
-$env:MAIL_PASSWORD = ""
+# Optional safe test-send via Resend; keep MAIL_TEST_MODE=true
+$env:MAIL_TEST_MODE = "true"
+$env:RESEND_API_KEY = "YOUR_RESEND_API_KEY"
+$env:RESEND_FROM = "onboarding@resend.dev"
+$env:RESEND_TEST_RECIPIENT = "YOUR_VERIFIED_RESEND_TEST_RECIPIENT"
+$env:FRONTEND_URL = "http://localhost:5173"
 
 cd backend
 mvn spring-boot:run
@@ -118,3 +121,15 @@ npm run build
 =======
 # Wrampath-Cold-Email-Tool
 Your path to the right people
+
+
+## Deployment notes for contact transparency update
+
+The founder email field is reserved for publicly published, attributable founder addresses. Company-level contact details are stored separately and are labelled with their role/function and official source. Do not copy a company inbox into `founders.public_email`.
+
+For an existing MySQL/TiDB deployment:
+1. Deploy the updated backend and frontend. Hibernate `ddl-auto=update` adds the four nullable company-contact columns on startup.
+2. In TiDB Cloud SQL Editor, select the `wrampath` database and run `database/seed_company_contact_updates.sql` to add the one currently documented official company contact (Razorpay Company Secretary & Compliance Officer). This is a company role inbox, not a founder email and not a general sales inbox.
+3. Do not reset or drop the database. The migration only adds nullable columns and the seed update only updates Razorpay's company contact metadata.
+
+The remaining company contact fields intentionally stay empty until an official source is checked and recorded. The product displays that unavailable state instead of guessing.
