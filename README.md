@@ -3,6 +3,10 @@
 
 WRAMPATH is an AI-powered cold-emailing and Indian startup discovery platform built with **React + Vite + Tailwind CSS**, **Java Spring Boot**, **MySQL**, **Apache PDFBox**, **JavaMailSender**, and **Ollama** (with deterministic Java fallback).
 
+
+<img width="1915" height="962" alt="image" src="https://github.com/user-attachments/assets/1fc56b52-5fdf-4d25-9964-0b4995f8b089" />
+
+
 > **Assignment Safety Guarantee:** WRAMPATH **never** sends emails to real founders and **never** fabricates founder email addresses or mutual connections. Test-send emails are strictly restricted to the authenticated user's own verified email address.
 
 ---
