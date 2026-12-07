@@ -4,7 +4,14 @@
 WRAMPATH is an AI-powered cold-emailing and Indian startup discovery platform built with **React + Vite + Tailwind CSS**, **Java Spring Boot**, **MySQL**, **Apache PDFBox**, **Google Gemini API (optional)**, and **Resend (safe test delivery)** with deterministic Java fallback.
 
 
+
+
 <img width="1915" height="962" alt="image" src="https://github.com/user-attachments/assets/1fc56b52-5fdf-4d25-9964-0b4995f8b089" />
+
+Landing Page 
+
+
+
 
 
 > **Assignment Safety Guarantee:** WRAMPATH **never** sends emails to real founders and **never** fabricates founder email addresses or mutual connections. Test-send emails are strictly restricted to the authenticated user's own verified email address.
@@ -26,21 +33,104 @@ WRAMPATH is an AI-powered cold-emailing and Indian startup discovery platform bu
 
 ## Project Structure
 
-```
-WRAMPATH/
-├── frontend/                  # React + Vite + Tailwind CSS + Recharts
-├── backend/                   # Java Spring Boot + JPA + Security + PDFBox + Mail
+# WRAMPATH – AI-Powered Cold Email Generation Tool
+
+## 📁 Project Structure
+
+```text
+WRAMPATH-Cold-Email-Tool/
+│
+├── backend/
+│   └── Spring Boot backend source code
+│
+├── frontend/
+│   └── React frontend source code
+│
 ├── database/
-│   ├── schema.sql             # Normalized 12-table MySQL schema
-│   └── startup_data.sql       # Curated 32 Indian startups & 34 founders seed
+│   ├── schema.sql
+│   ├── startup_data.sql
+│   ├── migration_company_contact_email.sql
+│   └── seed_company_contact_updates.sql
+│
 ├── documentation/
-│   └── methodology.md         # Complete 9-section methodology document
-├── .env.example               # Environment variables template (no hardcoded secrets)
+│   ├── evaluation_walkthrough.md
+│   └── methodology.md
+│
+├── .git/
+│
+├── .env.example
 ├── .gitignore
-└── README.md
+├── README.md
+└── README_FORGOT_PASSWORD_SETUP
 ```
 
+## 📂 Folder and File Description
+
+### 1. backend/
+Contains the backend implementation developed using Java and Spring Boot. It handles application APIs, business logic, database operations, authentication, and email generation.
+
+### 2. frontend/
+Contains the React-based user interface. It provides the interface for users to interact with the WRAMPATH application.
+
+### 3. database/
+Contains SQL scripts required to create and initialize the database.
+
+| File | Description |
+|---|---|
+| `schema.sql` | Database schema and table definitions |
+| `startup_data.sql` | Initial database data |
+| `migration_company_contact_email.sql` | Database migration for company contact email changes |
+| `seed_company_contact_updates.sql` | Seed data for company contact updates |
+
+### 4. documentation/
+Contains project documentation and evaluation-related materials.
+
+| File | Description |
+|---|---|
+| `methodology.md` | Project methodology and implementation approach |
+| `evaluation_walkthrough.md` | Project evaluation walkthrough |
+
+### 5. Root Configuration Files
+
+| File | Description |
+|---|---|
+| `.env.example` | Example environment variables required to configure the application |
+| `.gitignore` | Specifies files and folders excluded from Git tracking |
+| `README.md` | Main project documentation |
+| `README_FORGOT_PASSWORD_SETUP` | Setup instructions for the forgot-password functionality |
+
+## 🛠️ Technology Stack
+
+- **Frontend:** React.js, JavaScript, HTML, CSS
+- **Backend:** Java, Spring Boot
+- **Database:** MySQL / TiDB Cloud
+- **AI Integration:** Ollama and configured AI fallback services
+- **Email Integration:** Resend API
+- **Version Control:** Git and GitHub
+
+## 🚀 Getting Started
+
+1. Clone the repository.
+2. Configure the backend environment variables using `.env.example`.
+3. Configure the database using the SQL scripts in the `database/` folder.
+4. Start the Spring Boot backend.
+5. Install frontend dependencies and start the React application.
+
+## 📚 Documentation
+
+Refer to the `documentation/` folder for the project methodology and evaluation walkthrough.
+
+For forgot-password configuration, refer to `README_FORGOT_PASSWORD_SETUP`.
+
+## 🔐 Environment Configuration
+
+Create your local environment configuration using `.env.example`.
+
+Do not commit actual passwords, API keys, database credentials, or other secrets to GitHub.
+
 ---
+
+**Project:** WRAMPATH – AI-Powered Cold Email Generation Tool
 
 ## Windows Setup & Execution Guide
 
