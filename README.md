@@ -1,4 +1,4 @@
-<<<<<<< HEAD
+
 # WRAMPATH — *Your path to the right people.*
 
 WRAMPATH is an AI-powered cold-emailing and Indian startup discovery platform built with **React + Vite + Tailwind CSS**, **Java Spring Boot**, **MySQL**, **Apache PDFBox**, **JavaMailSender**, and **Ollama** (with deterministic Java fallback).
@@ -114,4 +114,3 @@ npm run build
 =======
 # Wrampath-Cold-Email-Tool
 Your path to the right people
->>>>>>> bf750936e6d3d7c21deb857774ea1baa5d283a77
