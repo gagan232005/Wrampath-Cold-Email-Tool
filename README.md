@@ -13,6 +13,8 @@ Built using **React, Vite, Tailwind CSS, Java Spring Boot, MySQL, and Apache PDF
 
 
 
+
+
 > **Assignment Safety Guarantee:** WRAMPATH **never** sends emails to real founders and **never** fabricates founder email addresses or mutual connections. Test-send emails are strictly restricted to the authenticated user's own verified email address.
 
 ## 🚀 Key Features
