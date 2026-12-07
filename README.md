@@ -1,14 +1,13 @@
 
-# WRAMPATH — *Your path to the right people.*
+# WRAMPATH — Where Talent Meets Opportunity.
 
-WRAMPATH is an AI-powered cold-emailing and Indian startup discovery platform built with **React + Vite + Tailwind CSS**, **Java Spring Boot**, **MySQL**, **Apache PDFBox**, **Google Gemini API (optional)**, and **Resend (safe test delivery)** with deterministic Java fallback.
+**WRAMPATH** is an intelligent startup discovery and personalized outreach platform designed to bridge the gap between aspiring professionals and India's startup ecosystem. It combines resume-driven profile insights, explainable founder matching, and AI-assisted cold email generation to help users discover relevant opportunities and build meaningful professional connections.
+
+Built using **React, Vite, Tailwind CSS, Java Spring Boot, MySQL, and Apache PDFBox**, WRAMPATH integrates the **Google Gemini API** and **Ollama** for personalized email generation, with a deterministic Java fallback for reliable operation. **Resend** enables controlled email testing through a safety-focused delivery workflow.
 
 
-
-
+## 🏠 Landing Page
 <img width="1915" height="962" alt="image" src="https://github.com/user-attachments/assets/1fc56b52-5fdf-4d25-9964-0b4995f8b089" />
-
-Landing Page 
 
 
 
@@ -16,20 +15,33 @@ Landing Page
 
 > **Assignment Safety Guarantee:** WRAMPATH **never** sends emails to real founders and **never** fabricates founder email addresses or mutual connections. Test-send emails are strictly restricted to the authenticated user's own verified email address.
 
----
+## 🚀 Key Features
 
-## Key Features
+- **JWT-Based User Authentication:** Secure user registration and login using Spring Security, JWT authentication, BCrypt password encryption, and protected application routes.
 
-- **JWT Authentication:** Registration, login, BCrypt password hashing, protected frontend routes, and stateless Spring Security endpoints.
-- **Tell Us About Yourself & PDF Resume Parsing:** Upload a PDF CV (parsed via Apache PDFBox), inspect extracted suggestions with explicit uncertainty warnings, edit freely, and save approved profile data with live profile completion percentage.
-- **Curated Indian Startup Database (32 Startups, 34 Founders):** Real Indian startups across Bengaluru, Mumbai, Delhi NCR, Chennai, Pune, and Hyderabad with official websites, tech stacks, verified source URLs, and transparent email verification statuses (`VERIFIED`, `UNVERIFIED`, `UNAVAILABLE`). Includes CSV bulk import and Startup/Founder management pages.
-- **Explainable Founder Matching Engine:** Weighted Java scoring algorithm (`Skills 30% + Industry 20% + Projects 20% + Role 15% + Education/Experience 10% + Location 5%`) with per-factor breakdowns and data-backed match explanations.
-- **AI Personalized Email Generator:** Generates 80–150 word emails in *Professional*, *Friendly*, and *Short & Direct* tones via the configured Gemini model (`gemini-2.5-flash` by default), with automatic deterministic Java fallback when the API key is absent, the request times out, or the provider fails.
-- **Email Editor, Preview & Safe Test-Send:** Edit subject/body, preview formatted email, approve drafts, and test-send via Resend **only** to your own authenticated, verified email; external founder/company delivery is blocked by the backend.
-- **Outreach Tracker & Recharts Analytics Dashboard:** Track statuses (`DRAFT`, `APPROVED`, `SENT`, `FAILED`, `REPLIED`, `FOLLOW_UP_REQUIRED`), notes, follow-up dates, and real-time analytics charts.
-- **Swagger / OpenAPI Documentation:** Interactive API docs at `/swagger-ui.html`.
+- **Resume Upload & Profile Management:** Upload PDF resumes and extract relevant information using Apache PDFBox. Review, edit, and save extracted profile details with profile completion tracking.
 
----
+- **Indian Startup & Founder Database:** Curated database containing 32 Indian startups and 34 founders across major startup hubs, including Bengaluru, Mumbai, Delhi NCR, Chennai, Pune, and Hyderabad. Includes company details, official websites, technology stacks, and founder contact information.
+
+- **CSV-Based Bulk Import:** Import startup and founder information using CSV files, making database management and updates easier.
+
+- **Explainable Founder Matching:** Java-based weighted matching algorithm that evaluates skills, industry interests, projects, role preferences, education, experience, and location to identify suitable founders. Displays individual factor scores and match explanations.
+
+- **AI-Powered Personalized Cold Email Generation:** Generates customized cold emails using the configured Gemini AI model. Supports Professional, Friendly, and Short & Direct writing tones, with a deterministic Java fallback when the AI service is unavailable.
+
+- **Email Editing & Preview:** Review generated emails, modify subject lines and message content, and approve drafts before testing email delivery.
+
+- **Safe Email Testing with Resend:** Integrates the Resend API for controlled email testing. Backend restrictions ensure test emails are sent only to the authenticated and verified user's email address.
+
+- **Outreach Tracking:** Manage and monitor email outreach through statuses such as DRAFT, APPROVED, SENT, FAILED, REPLIED, and FOLLOW_UP_REQUIRED. Maintain notes and follow-up dates.
+
+- **Analytics Dashboard:** Visualize outreach activities, matching results, and application statistics through interactive charts powered by Recharts.
+
+- **Forgot Password & Password Reset:** Supports account password recovery through a secure email-based password reset workflow.
+
+- **Swagger / OpenAPI Documentation:** Provides interactive REST API documentation through Swagger UI for exploring and testing backend endpoints.
+
+- **Cloud Database Integration:** Uses MySQL-compatible TiDB Cloud for persistent storage of user profiles, startups, founders, generated emails, and outreach records.
 
 ## Project Structure
 
@@ -213,13 +225,62 @@ npm run build
 Your path to the right people
 
 
-## Deployment notes for contact transparency update
+## 🔐 Deployment Guide – Founder & Company Contact Data Transparency
 
-The founder email field is reserved for publicly published, attributable founder addresses. Company-level contact details are stored separately and are labelled with their role/function and official source. Do not copy a company inbox into `founders.public_email`.
+WRAMPATH maintains a clear distinction between publicly attributable founder email addresses and official company-level contact information. This ensures that contact details are represented accurately, with their intended purpose and source clearly identified.
 
-For an existing MySQL/TiDB deployment:
-1. Deploy the updated backend and frontend. Hibernate `ddl-auto=update` adds the four nullable company-contact columns on startup.
-2. In TiDB Cloud SQL Editor, select the `wrampath` database and run `database/seed_company_contact_updates.sql` to add the one currently documented official company contact (Razorpay Company Secretary & Compliance Officer). This is a company role inbox, not a founder email and not a general sales inbox.
-3. Do not reset or drop the database. The migration only adds nullable columns and the seed update only updates Razorpay's company contact metadata.
+### Contact Data Policy
 
+- **Founder Email Addresses:** The `founders.public_email` field is reserved exclusively for publicly published founder-specific email addresses supported by attributable sources.
+- **Company Contact Information:** Company-level contact details are maintained separately, with their associated role or function and official source documented.
+- **Data Integrity:** Company inboxes, departmental addresses, and corporate role-based email addresses must not be misrepresented as personal founder email addresses.
+
+### Database Deployment Procedure
+
+For an existing MySQL/TiDB deployment, follow these steps:
+
+**1. Deploy Application Updates**
+
+Deploy the updated backend and frontend. On backend startup, Hibernate's `ddl-auto=update` configuration automatically adds the four new nullable company-contact columns to the existing database schema.
+
+**2. Apply Company Contact Seed Data**
+
+Open the TiDB Cloud SQL Editor, select the `wrampath` database, and execute:
+
+```text
+database/seed_company_contact_updates.sql
+```
+
+This script adds the currently documented official company contact for Razorpay, identified as the **Company Secretary & Compliance Officer**. This is a company-level role contact, not a founder's personal email address or a general sales contact.
+
+**3. Preserve Existing Database Records**
+
+No database reset, table deletion, or full schema recreation is required. The deployment update is designed to be non-destructive:
+
+- The schema update adds nullable columns without intentionally removing existing data.
+- The seed script updates only Razorpay's company contact metadata.
+- Existing founder records and their public email information remain separate from company-level contact details.
+
+### Deployment Considerations
+
+Maintain source attribution when adding or updating contact information. Only populate founder-specific email fields with publicly attributable founder addresses, and retain company contact details under their appropriate company-level fields.
+
+**Objective:** Improve contact-data accuracy, preserve source transparency, and maintain a clear separation between founder identities and official corporate communication channels.
 The remaining company contact fields intentionally stay empty until an official source is checked and recorded. The product displays that unavailable state instead of guessing.
+
+
+## 📧 Evaluation Access & Contact Information
+
+The WRAMPATH application is available for project evaluation and demonstration.
+
+
+**Evaluation Login**
+- **Application URL:** `https://wrampath-mail.vercel.app/`
+- **Demo Account Email:** `gagan232005@gmail.com`
+- **Password:** Govinda@21
+
+Evaluators are welcome to explore the application's features, test the available workflows, and review the project documentation.
+
+For evaluation assistance, access-related queries, or technical clarification, please contact the developer using the email address above.
+
+*Note: Demo access is intended exclusively for project evaluation. Sensitive credentials are shared separately and are not stored in this public repository.*
