@@ -21,6 +21,7 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URI;
+import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
 
@@ -36,9 +37,9 @@ public class EmailGenerationService {
     private final CurrentUserService currentUserService;
     private final ObjectMapper objectMapper;
 
-    private final String ollamaBaseUrl;
-    private final String ollamaModel;
-    private final int ollamaTimeoutSeconds;
+    private final String geminiApiKey;
+    private final String geminiModel;
+    private final int aiTimeoutSeconds;
 
     public EmailGenerationService(EmailDraftRepository emailDraftRepository,
                                   FounderRepository founderRepository,
@@ -46,18 +47,18 @@ public class EmailGenerationService {
                                   MatchingService matchingService,
                                   CurrentUserService currentUserService,
                                   ObjectMapper objectMapper,
-                                  @Value("${wrampath.ollama.base-url}") String ollamaBaseUrl,
-                                  @Value("${wrampath.ollama.model}") String ollamaModel,
-                                  @Value("${wrampath.ollama.timeout-seconds}") int ollamaTimeoutSeconds) {
+                                  @Value("${wrampath.gemini.api-key:}") String geminiApiKey,
+                                  @Value("${wrampath.gemini.model:gemini-2.5-flash}") String geminiModel,
+                                  @Value("${wrampath.gemini.timeout-seconds:25}") int aiTimeoutSeconds) {
         this.emailDraftRepository = emailDraftRepository;
         this.founderRepository = founderRepository;
         this.userProfileService = userProfileService;
         this.matchingService = matchingService;
         this.currentUserService = currentUserService;
         this.objectMapper = objectMapper;
-        this.ollamaBaseUrl = ollamaBaseUrl;
-        this.ollamaModel = ollamaModel;
-        this.ollamaTimeoutSeconds = ollamaTimeoutSeconds;
+        this.geminiApiKey = geminiApiKey;
+        this.geminiModel = geminiModel;
+        this.aiTimeoutSeconds = aiTimeoutSeconds;
     }
 
     @Transactional
@@ -147,19 +148,8 @@ public class EmailGenerationService {
     }
 
     public boolean isOllamaAvailable() {
-        HttpURLConnection conn = null;
-        try {
-            conn = (HttpURLConnection) URI.create(ollamaBaseUrl + "/api/tags").toURL().openConnection();
-            conn.setRequestMethod("GET");
-            conn.setConnectTimeout(1500);
-            conn.setReadTimeout(1500);
-            int code = conn.getResponseCode();
-            return code >= 200 && code < 300;
-        } catch (Exception ex) {
-            return false;
-        } finally {
-            if (conn != null) conn.disconnect();
-        }
+        // Kept under the existing dashboard DTO name for frontend compatibility.
+        return geminiApiKey != null && !geminiApiKey.isBlank();
     }
 
     private GeneratedContent generateContent(UserProfile profile,
@@ -170,40 +160,60 @@ public class EmailGenerationService {
                                              String customFocus) {
         HttpURLConnection conn = null;
         try {
-            String prompt = buildPrompt(profile, founder, startup, match, tone, customFocus);
-            Map<String, Object> payload = new LinkedHashMap<>();
-            payload.put("model", ollamaModel);
-            payload.put("prompt", prompt);
-            payload.put("stream", false);
-            payload.put("format", "json");
-            payload.put("options", Map.of("temperature", 0.4));
+            if (geminiApiKey == null || geminiApiKey.isBlank()) {
+                throw new IllegalStateException("Gemini API key is not configured");
+            }
 
-            byte[] jsonBytes = objectMapper.writeValueAsString(payload).getBytes(StandardCharsets.UTF_8);
-            conn = (HttpURLConnection) URI.create(ollamaBaseUrl + "/api/generate").toURL().openConnection();
+            String prompt = buildPrompt(profile, founder, startup, match, tone, customFocus)
+                    + "\\nReturn only a valid JSON object with string fields subject and body. Do not use Markdown fences.";
+            Map<String, Object> part = Map.of("text", prompt);
+            Map<String, Object> content = Map.of("parts", List.of(part));
+            Map<String, Object> generationConfig = Map.of(
+                    "temperature", 0.4,
+                    "responseMimeType", "application/json"
+            );
+            Map<String, Object> payload = Map.of(
+                    "contents", List.of(content),
+                    "generationConfig", generationConfig
+            );
+
+            String endpoint = "https://generativelanguage.googleapis.com/v1beta/models/"
+                    + URLEncoder.encode(geminiModel, StandardCharsets.UTF_8)
+                    + ":generateContent?key="
+                    + URLEncoder.encode(geminiApiKey, StandardCharsets.UTF_8);
+            conn = (HttpURLConnection) URI.create(endpoint).toURL().openConnection();
             conn.setRequestMethod("POST");
-            conn.setConnectTimeout(Math.min(4000, ollamaTimeoutSeconds * 1000));
-            conn.setReadTimeout(ollamaTimeoutSeconds * 1000);
+            conn.setConnectTimeout(Math.min(5000, aiTimeoutSeconds * 1000));
+            conn.setReadTimeout(aiTimeoutSeconds * 1000);
             conn.setRequestProperty("Content-Type", "application/json");
             conn.setDoOutput(true);
+            byte[] jsonBytes = objectMapper.writeValueAsBytes(payload);
             try (OutputStream os = conn.getOutputStream()) {
                 os.write(jsonBytes);
             }
 
             int code = conn.getResponseCode();
+            InputStream responseStream = code >= 200 && code < 300
+                    ? conn.getInputStream() : conn.getErrorStream();
+            JsonNode root;
+            try (InputStream is = responseStream) {
+                root = objectMapper.readTree(is);
+            }
             if (code >= 200 && code < 300) {
-                try (InputStream is = conn.getInputStream()) {
-                    JsonNode root = objectMapper.readTree(is);
-                    String rawJson = root.path("response").asText("");
-                    JsonNode parsed = objectMapper.readTree(rawJson);
-                    String subject = parsed.path("subject").asText("").trim();
-                    String body = parsed.path("body").asText("").trim();
-                    if (!subject.isEmpty() && !body.isEmpty()) {
-                        return new GeneratedContent(subject, body, ollamaModel, GenerationMode.OLLAMA);
-                    }
+                String raw = root.path("candidates").path(0).path("content")
+                        .path("parts").path(0).path("text").asText("");
+                raw = raw.replaceAll("(?s)^\\s*```(?:json)?\\s*", "")
+                         .replaceAll("\\s*```\\s*$", "").trim();
+                JsonNode parsed = objectMapper.readTree(raw);
+                String subject = parsed.path("subject").asText("").trim();
+                String body = parsed.path("body").asText("").trim();
+                if (!subject.isEmpty() && !body.isEmpty()) {
+                    return new GeneratedContent(subject, body, geminiModel, GenerationMode.GEMINI);
                 }
             }
+            log.warn("Gemini API returned HTTP {}. Using deterministic fallback.", code);
         } catch (Exception ex) {
-            log.info("Ollama unavailable or failed ({}). Falling back to deterministic Java email generator.", ex.getMessage());
+            log.warn("Gemini generation failed ({}). Using deterministic Java fallback.", ex.getMessage());
         } finally {
             if (conn != null) conn.disconnect();
         }
